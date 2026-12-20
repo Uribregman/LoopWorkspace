@@ -5,7 +5,7 @@
 <img width="117.9" height="255.6" alt="IMG_1654" src="https://github.com/user-attachments/assets/4b341ce4-1206-49db-b905-3d00444b34d7" />
 
 
-This is my personal, modified version of [Loop](https://github.com/LoopKit/LoopWorkspace), the open-source automated insulin delivery app. It is based on **Loop 3.14.9**.
+This is my personal, modified version of [Loop](https://github.com/LoopKit/LoopWorkspace), the open-source automated insulin delivery app. It is based on **Loop 3.14.9**. Current fork version: **5.7.6** (shown at the top of Settings in the app).
 
 It is **not** the official Loop, it is **not** affiliated with or endorsed by LoopKit or Loop and Learn, and it has not been reviewed by them.
 
@@ -29,11 +29,13 @@ I spent countless hours on this — describing what I wanted, testing on myself,
 ### Look and feel
 - **Home screen rebuilt on iOS 27 Liquid Glass**: glass status pills at the top, a floating glass bottom bar, an "action island" for pod/sensor expiry lines and other notices.
 - **A shared glass design system** used across the fork's screens (tiles, buttons, press animations), with separate tuning for iOS 26 and iOS 27 dark mode.
-- **Custom modern app icon.**
+- **Custom app icon**: one green glass ring, drawn for light, dark, clear and tinted Home Screens.
 
 ### Meals
 - **Redesigned Add Meal screen**: one meal can hold several parts (for example fast carbs plus slow fat/protein), each with its own amount, start time, absorption time and food emoji.
+- **Time panels for the meal time and for each part's own time**: hour and minute wheels on a glass panel, with three round buttons for the day (yesterday / today / tomorrow), a repeatable +15 min or +1 h, and hold-to-reset with a ring that closes around the button. A meal that is not today shows its day here and on the bolus screen.
 - **Searchable food-emoji picker**, grouped by fast / medium / slow.
+- **Going back from the bolus screen no longer double-counts carbs.** In a meal with several parts, pressing Continue twice used to save the extra parts twice, and Cancel left them saved. Each part now keeps its own record: Continue updates it, Cancel undoes it.
 - **Favourite meals** that reuse the same meal screen, with optional photo.
 - **Meal names and emoji kept with the entries** and shown in the carb list.
   
@@ -69,6 +71,7 @@ I spent countless hours on this — describing what I wanted, testing on myself,
 ### Devices and system
 - **Dexcom G7: recovery from a stuck Bluetooth handshake.** When the sensor connects but the handshake keeps failing, the fork resets the connection instead of waiting. This is my own change on top of upstream's G7 fix, made after I lost readings for over an hour twice.
 - **Builds and runs on Xcode 27 / iOS 27**, with its own scene-lifecycle handling.
+- **Read-only copy of the therapy settings** in the app's shared storage on the phone, for my own separate health dashboard. Loop never reads it back.
 - **Performance fixes** in the fork's own code (caching of alert settings, meal lists, date formatters, batched history writes).
 
 
@@ -80,6 +83,7 @@ I did not set out to change Loop's dosing algorithm, but these parts of the fork
 - **`allowStalePumpData`** (`Loop/Loop/Managers/LoopDataManager.swift`): an extra parameter on glucose prediction. It is `false` for automatic dosing. The bolus and manual-dose screens set it to `true`, so their prediction chart still draws when pump data is more than a few minutes old.
 - **Profiles** change the therapy settings Loop doses from, by design.
 - **History Log and Follow** add write-only hooks at the end of the loop cycle and where carb entries are stored. They are meant to observe only.
+- **Meal times** are not limited to Loop's usual window (12 hours back, 4 hours ahead) on the Add Meal screen. The carbs are stored at the time you choose and enter Loop's forecast there, so check the day and time before saving.
 - **G7 reconnect logic** changes when Loop gets glucose readings back after a failed connection.
 
 ## What is tested
@@ -89,6 +93,8 @@ I did not set out to change Loop's dosing algorithm, but these parts of the fork
 | Most features above | Daily use on my own phone, by me only |
 | Update to Loop 3.14.9 (2026-10-08) | Builds; runs on the iOS 27 Simulator. Not yet a long run on my phone at the time of writing |
 | Removal of AI carb estimation (2026-10-08) | Builds; Add Meal, emoji picker and Settings checked on the iOS 27 Simulator |
+| Meal screen 5.7.4 to 5.7.6 (2026-12-20) | iOS 27 Simulator: time panels, favourites, and new, edited and cancelled meals with several parts, checked against the stored carb records |
+| Loop's own unit tests (2026-12-20) | Loop, LoopKit and Omnipod tests pass. The dosing tests were run with Basal Lock off, after filling in the argument this fork added. **Basal Lock itself has no unit tests** |
 | Other pumps (Medtronic, Medtrum, Dana), Libre, Eversense, Apple Watch app | **Not tested** |
 | Anyone other than me | **Not tested** |
 
